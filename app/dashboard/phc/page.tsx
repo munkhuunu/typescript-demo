@@ -1,0 +1,354 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+    Users,
+    Search,
+    Filter,
+    Calendar,
+    DollarSign,
+    CheckCircle,
+    Eye,
+    FileText,
+    AlertTriangle,
+    ArrowLeft,
+    Download,
+} from "lucide-react"
+import Link from "next/link"
+
+export default function PHCClaimsPage() {
+    // Sample PHC claims data with specific service types
+    const phcClaims = [
+        {
+            id: "PHC-2024-1001",
+            provider: "City Health Center",
+            patient: "John Smith",
+            serviceType: "Individual Patient Service",
+            description: "General consultation and examination",
+            amount: 150,
+            submittedDate: "2024-12-01",
+            status: "approved",
+            reviewDate: "2024-12-03",
+            priority: "normal",
+        },
+        {
+            id: "PHC-2024-1002",
+            provider: "Wellness Clinic",
+            patient: "Sarah Johnson",
+            serviceType: "Day Treatment",
+            description: "Outpatient day surgery procedure",
+            amount: 850,
+            submittedDate: "2024-12-02",
+            status: "under_review",
+            reviewDate: null,
+            priority: "high",
+        },
+        {
+            id: "PHC-2024-1003",
+            provider: "Rehab Plus Center",
+            patient: "Michael Brown",
+            serviceType: "Rehabilitation Therapy",
+            description: "Physical therapy sessions (10 sessions)",
+            amount: 1200,
+            submittedDate: "2024-12-01",
+            status: "reviewed",
+            reviewDate: "2024-12-04",
+            priority: "normal",
+        },
+        {
+            id: "PHC-2024-1004",
+            provider: "Community Health",
+            patient: "Emma Davis",
+            serviceType: "Individual Patient Service",
+            description: "Specialist consultation - Cardiology",
+            amount: 300,
+            submittedDate: "2024-12-03",
+            status: "submitted",
+            reviewDate: null,
+            priority: "urgent",
+        },
+        {
+            id: "PHC-2024-1005",
+            provider: "Metro Rehab",
+            patient: "David Wilson",
+            serviceType: "Rehabilitation Therapy",
+            description: "Occupational therapy assessment",
+            amount: 450,
+            submittedDate: "2024-12-02",
+            status: "under_review",
+            reviewDate: null,
+            priority: "normal",
+        },
+    ]
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case "submitted":
+                return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+            case "under_review":
+                return "bg-orange-500/10 text-orange-500 border-orange-500/20"
+            case "reviewed":
+                return "bg-purple-500/10 text-purple-500 border-purple-500/20"
+            case "approved":
+                return "bg-green-500/10 text-green-500 border-green-500/20"
+            default:
+                return "bg-gray-500/10 text-gray-500 border-gray-500/20"
+        }
+    }
+
+    const getPriorityColor = (priority: string) => {
+        switch (priority) {
+            case "urgent":
+                return "bg-red-500/10 text-red-500 border-red-500/20"
+            case "high":
+                return "bg-orange-500/10 text-orange-500 border-orange-500/20"
+            case "normal":
+                return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+            default:
+                return "bg-gray-500/10 text-gray-500 border-gray-500/20"
+        }
+    }
+
+    const formatStatus = (status: string) => {
+        return status
+            .split("_")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ")
+    }
+
+    const statusCounts = {
+        submitted: phcClaims.filter((c) => c.status === "submitted").length,
+        under_review: phcClaims.filter((c) => c.status === "under_review").length,
+        reviewed: phcClaims.filter((c) => c.status === "reviewed").length,
+        approved: phcClaims.filter((c) => c.status === "approved").length,
+    }
+
+    return (
+        <div className="min-h-screen bg-background">
+            {/* Header */}
+            <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+                <div className="container mx-auto px-4 py-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                            <Link href="/dashboard" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
+                                <ArrowLeft className="w-4 h-4" />
+                                <span>Back to Dashboard</span>
+                            </Link>
+                            <div className="flex items-center gap-2">
+                                <Users className="w-6 h-6 text-blue-500" />
+                                <span className="text-xl font-semibold">PHC Claims Management</span>
+                            </div>
+                            <Badge variant="secondary" className="bg-blue-500/10 text-blue-500 border-blue-500/20">
+                                Primary Health Care
+                            </Badge>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Button variant="outline" size="sm">
+                                <Calendar className="w-4 h-4 mr-2" />
+                                December 2024
+                            </Button>
+                            <Button size="sm">
+                                <Download className="w-4 h-4 mr-2" />
+                                Export Claims
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div className="container mx-auto px-4 py-8">
+                {/* Status Overview */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <Card className="border-border/50 bg-gradient-to-br from-blue-500/5 to-blue-500/10">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Submitted</CardTitle>
+                            <FileText className="h-4 w-4 text-blue-500" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-blue-500">{statusCounts.submitted}</div>
+                            <p className="text-xs text-muted-foreground">Awaiting review</p>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-border/50 bg-gradient-to-br from-orange-500/5 to-orange-500/10">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Under Review</CardTitle>
+                            <Eye className="h-4 w-4 text-orange-500" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-orange-500">{statusCounts.under_review}</div>
+                            <p className="text-xs text-muted-foreground">Being processed</p>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-border/50 bg-gradient-to-br from-purple-500/5 to-purple-500/10">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Reviewed</CardTitle>
+                            <CheckCircle className="h-4 w-4 text-purple-500" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-purple-500">{statusCounts.reviewed}</div>
+                            <p className="text-xs text-muted-foreground">Review completed</p>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-border/50 bg-gradient-to-br from-green-500/5 to-green-500/10">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Approved</CardTitle>
+                            <DollarSign className="h-4 w-4 text-green-500" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-green-500">{statusCounts.approved}</div>
+                            <p className="text-xs text-muted-foreground">Ready for payment</p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Filters and Search */}
+                <Card className="mb-6">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Filter className="w-5 h-5" />
+                            Filters & Search
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Search Claims</label>
+                                <div className="relative">
+                                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                                    <Input placeholder="Search by ID, provider, patient..." className="pl-10" />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Status</label>
+                                <Select>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="All statuses" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Statuses</SelectItem>
+                                        <SelectItem value="submitted">Submitted</SelectItem>
+                                        <SelectItem value="under_review">Under Review</SelectItem>
+                                        <SelectItem value="reviewed">Reviewed</SelectItem>
+                                        <SelectItem value="approved">Approved</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Service Type</label>
+                                <Select>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="All service types" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Service Types</SelectItem>
+                                        <SelectItem value="individual">Individual Patient Service</SelectItem>
+                                        <SelectItem value="day_treatment">Day Treatment</SelectItem>
+                                        <SelectItem value="rehabilitation">Rehabilitation Therapy</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Priority</label>
+                                <Select>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="All priorities" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Priorities</SelectItem>
+                                        <SelectItem value="urgent">Urgent</SelectItem>
+                                        <SelectItem value="high">High</SelectItem>
+                                        <SelectItem value="normal">Normal</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Claims Table */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>PHC Claims</CardTitle>
+                        <CardDescription>
+                            Individual patient services, day treatments, and rehabilitation therapy claims
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Claim ID</TableHead>
+                                    <TableHead>Provider</TableHead>
+                                    <TableHead>Service Type</TableHead>
+                                    <TableHead>Patient</TableHead>
+                                    <TableHead>Amount</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Priority</TableHead>
+                                    <TableHead>Submitted</TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {phcClaims.map((claim) => (
+                                    <TableRow key={claim.id}>
+                                        <TableCell className="font-medium">{claim.id}</TableCell>
+                                        <TableCell>{claim.provider}</TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline" className="text-xs">
+                                                {claim.serviceType}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>{claim.patient}</TableCell>
+                                        <TableCell>${claim.amount.toLocaleString()}</TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline" className={getStatusColor(claim.status)}>
+                                                {formatStatus(claim.status)}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline" className={getPriorityColor(claim.priority)}>
+                                                {claim.priority.charAt(0).toUpperCase() + claim.priority.slice(1)}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>{claim.submittedDate}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2">
+                                                <Button size="sm" variant="outline">
+                                                    <Eye className="w-4 h-4" />
+                                                </Button>
+                                                {claim.status === "under_review" && (
+                                                    <>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="text-green-600 hover:text-green-700 bg-transparent"
+                                                        >
+                                                            <CheckCircle className="w-4 h-4" />
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="text-red-600 hover:text-red-700 bg-transparent"
+                                                        >
+                                                            <AlertTriangle className="w-4 h-4" />
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    )
+}
